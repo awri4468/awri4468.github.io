@@ -661,7 +661,21 @@ dialog::backdrop { background: rgba(0,0,0,0.94); }
     });
     document.querySelectorAll('video').forEach(function (v) { if (!v.closest('[data-view="' + want + '"]')) v.pause(); });
   }
-  window.addEventListener('hashchange', function () { show(); window.scrollTo(0, 0); });
+  function go() { show(); window.scrollTo(0, 0); }
+  window.addEventListener('hashchange', go);
+  window.addEventListener('popstate', go);
+  // Switch pages straight from the click too, so tabs work however the page is hosted.
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (!a) return;
+    var name = a.getAttribute('href').slice(1);
+    if (names.indexOf(name) < 0) return;
+    e.preventDefault();
+    if (location.hash.slice(1) !== name) {
+      try { history.pushState(null, '', '#' + name); } catch (err) { location.hash = name; }
+    }
+    go();
+  });
   show();
 
   document.getElementById('nav-contact').addEventListener('click', function (e) {
